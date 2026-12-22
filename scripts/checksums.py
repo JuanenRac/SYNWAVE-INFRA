@@ -34,6 +34,8 @@ def verify(folder: Path) -> list[str]:
         digest, separator, name = line.partition("  ")
         if not separator:
             raise ValueError(f"malformed line in {NAME}: {line!r}")
+        if name in listed:
+            raise ValueError(f"{name!r} is listed twice in {NAME}")
         listed[name] = digest
     found = sums(folder)
     return sorted(name for name in listed.keys() | found.keys() if listed.get(name) != found.get(name))
