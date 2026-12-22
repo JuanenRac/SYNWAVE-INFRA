@@ -14,6 +14,10 @@ All notable changes to this project are documented here.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
 - The workflows use the newer pinned versions of the actions they call.
 
+### Fixed
+
+- Verifying a checksums list with a malformed line, a missing list or an unreadable list now prints CHECKSUMS=FAIL and exits with 1 instead of raising; regression tests.
+
 ## [0.0.1]
 
 - Repository skeleton: SHA-256 list of the files of a package, written and verified; tests.
