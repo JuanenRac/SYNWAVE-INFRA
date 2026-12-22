@@ -29,7 +29,12 @@ def write(folder: Path) -> None:
 
 def verify(folder: Path) -> list[str]:
     """The files that are missing, extra or changed."""
-    listed = dict(reversed(line.split("  ", 1)) for line in (folder / NAME).read_text(encoding="utf-8").splitlines())
+    listed: dict[str, str] = {}
+    for line in (folder / NAME).read_text(encoding="utf-8").splitlines():
+        digest, separator, name = line.partition("  ")
+        if not separator:
+            raise ValueError(f"malformed line in {NAME}: {line!r}")
+        listed[name] = digest
     found = sums(folder)
     return sorted(name for name in listed.keys() | found.keys() if listed.get(name) != found.get(name))
 
@@ -42,7 +47,11 @@ def main(arguments: list[str]) -> int:
     if arguments[0] == "write":
         write(folder)
         return 0
-    wrong = verify(folder)
+    try:
+        wrong = verify(folder)
+    except (OSError, ValueError) as error:
+        print(f"CHECKSUMS=FAIL {NAME}: {error.__class__.__name__}")
+        return 1
     print("CHECKSUMS=FAIL " + ", ".join(wrong) if wrong else "CHECKSUMS=PASS")
     return 1 if wrong else 0
 
