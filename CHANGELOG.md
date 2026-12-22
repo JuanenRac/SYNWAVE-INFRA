@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `scripts/sign_release.py`: downloads the package built by GitHub Actions (or takes a folder), checks its attestation and `SHA256SUMS`, and has `sign_package.mjs` of SYNWAVE-SERVER write the `.sha256` and `.sig` with a key kept outside every repository. It publishes nothing. Tested with a stand-in signer and no real key.
 - The checksums script refuses a checksum list that names the same file twice (the later line used to hide a wrong earlier digest) and the verification reports it as a failure; tests of the script run as a program (write, verify, usage) and of the duplicate entries, which fail without the change. Host tests only.
 - Tests for the checksums script: known SHA-256 vectors and exact file format, nested paths, empty folders, double-space names, CRLF lists, wrong digests, unknown names and exit codes.
 
