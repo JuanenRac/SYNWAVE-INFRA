@@ -6,6 +6,9 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `scripts/doctor.py`: read-only health check of an installed machine (programs, unit files, unsafe settings, users file, certificate, optionally the health of the server); it prints no secret. Tested on made-up folders, not on a real installed machine.
+- `scripts/backup_machine.py`: backup, check and restore of `/etc/synwave`; restore only prints a plan unless `--apply`, unsafe or altered archives are refused. The archive is not encrypted.
+- Documentation of the operation of a machine, of the security of the delivery and of the tests (`docs/OPERATIONS.md`, `docs/SECURITY_DESIGN.md`, `docs/TESTING.md`).
 - `scripts/sbom.py`: component list (CycloneDX 1.5) from `package-lock.json`, `Cargo.lock` and `pyproject.toml`, with an optional check against an advisories file; no network and no key; "not checked" without the file. Tested with a made-up project.
 - `scripts/sign_release.py`: downloads the package built by GitHub Actions (or takes a folder), checks its attestation and `SHA256SUMS`, and has `sign_package.mjs` of SYNWAVE-SERVER write the `.sha256` and `.sig` with a key kept outside every repository. It publishes nothing. Tested with a stand-in signer and no real key.
 - The checksums script refuses a checksum list that names the same file twice (the later line used to hide a wrong earlier digest) and the verification reports it as a failure; tests of the script run as a program (write, verify, usage) and of the duplicate entries, which fail without the change. Host tests only.

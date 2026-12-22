@@ -1,0 +1,24 @@
+# Looking after an installed machine
+
+For a machine installed with `SYNWAVE-OS/tools/install_cm5.py`. Both tools need Python 3.11 or newer and nothing else; `doctor.py` uses `openssl` for the certificate when it is there. Tested on made-up folders, not yet on a real installed machine.
+
+## Health check
+
+```bash
+sudo python3 scripts/doctor.py --online
+```
+
+It changes nothing and prints no secret. It looks at the installed programs and their versions, the unit files, the settings (plain HTTP outside the machine, updates switched on without a public key, fault injection, state kept in memory only), the users file, the token of the first administrator left behind, the certificate and, with `--online`, the health of the server. `FAIL` gives exit code 1; `WARN` does not. `--root <folder>` checks a staging tree.
+
+## Backup and restore of the settings
+
+```bash
+sudo python3 scripts/backup_machine.py create /root/synwave-settings.tgz
+python3 scripts/backup_machine.py check /root/synwave-settings.tgz
+sudo python3 scripts/backup_machine.py restore /root/synwave-settings.tgz          # prints the plan
+sudo python3 scripts/backup_machine.py restore /root/synwave-settings.tgz --apply
+```
+
+The archive holds `/etc/synwave` and the list of installed versions. It is **not encrypted** and contains token digests and the key of the certificate: keep it as carefully as the machine. It is written readable by its owner only, is never overwritten and is refused inside a git repository. A damaged or altered archive is refused as a whole. Restore does not write the list of installed versions and restarts nothing: restart `synwave-server` and `synwave-web` afterwards.
+
+Users with a password, alarms and the audit live in the data folder of the server: back them up with `/api/admin/backup` (encrypted, see the API page of SYNWAVE-SERVER).
