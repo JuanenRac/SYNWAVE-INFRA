@@ -60,9 +60,19 @@ SYNWAVE es un proyecto de transmisor y excitador digital FM (87-108 MHz) y DAB (
 
 Sirve a todos los repositorios y nunca hace falta en ejecución. Las claves de firma nunca se guardan en un repositorio.
 
+### Publicar un paquete
+
+Lanza "Package build (manual)" en SYNWAVE-SERVER o SYNWAVE-STUDIO, anota el identificador de la ejecución y después ejecuta
+
+```bash
+python scripts/sign_release.py --component server --run <run id> --signer ../SYNWAVE-SERVER/tools/sign_package.mjs --key <key outside every repository> --out dist/release-<version>
+```
+
+El `.tgz`, el `.sha256` y el `.sig` de esa carpeta son los ficheros de una release y lo que instala `SYNWAVE-OS/tools/install_cm5.py` (pon los dos componentes en una misma carpeta).
+
 ## 🔧 Qué hay hoy
 
-Una herramienta que escribe y verifica la lista SHA-256 de los ficheros de un paquete, con pruebas. Todavía no se firma nada.
+Una herramienta que escribe y verifica una lista SHA-256 de los ficheros de un paquete, y `scripts/sign_release.py`, que firma en el ordenador del propietario lo que construyó GitHub Actions; ambos con pruebas. Todavía no se ha publicado nada firmado con él.
 
 ## 📊 Estado del proyecto
 
