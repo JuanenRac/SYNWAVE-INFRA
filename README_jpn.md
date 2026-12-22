@@ -60,9 +60,19 @@ SYNWAVE は、外部増幅器向けの小信号 RF 出力を持つデジタル F
 
 全リポジトリを支え、実行時には不要です。署名鍵をリポジトリに置くことはありません。
 
+### パッケージのリリース
+
+SYNWAVE-SERVER または SYNWAVE-STUDIO で "Package build (manual)" を起動し、実行 ID を控えてから次を実行します
+
+```bash
+python scripts/sign_release.py --component server --run <run id> --signer ../SYNWAVE-SERVER/tools/sign_package.mjs --key <key outside every repository> --out dist/release-<version>
+```
+
+そのフォルダーの `.tgz`、`.sha256`、`.sig` がリリースのファイルで、`SYNWAVE-OS/tools/install_cm5.py` がインストールするものです（2 つのコンポーネントを 1 つのフォルダーに入れてください）。
+
 ## 🔧 現時点の内容
 
-パッケージ内ファイルの SHA-256 一覧を作成・検証するツールとテストがあります。署名はまだ行いません。
+パッケージ内ファイルの SHA-256 一覧を作成・検証するツールと、GitHub Actions がビルドしたものを所有者のコンピューターで署名する `scripts/sign_release.py` があり、どちらもテスト付きです。これで署名して公開したものはまだありません。
 
 ## 📊 プロジェクトの状況
 

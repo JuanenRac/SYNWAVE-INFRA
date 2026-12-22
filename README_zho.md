@@ -60,9 +60,19 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 
 它服务于所有仓库，运行时不需要。签名密钥绝不存放在仓库中。
 
+### 发布软件包
+
+在 SYNWAVE-SERVER 或 SYNWAVE-STUDIO 中启动 "Package build (manual)"，记下运行 ID，然后执行
+
+```bash
+python scripts/sign_release.py --component server --run <run id> --signer ../SYNWAVE-SERVER/tools/sign_package.mjs --key <key outside every repository> --out dist/release-<version>
+```
+
+该文件夹中的 `.tgz`、`.sha256` 和 `.sig` 就是一次发布的文件，也是 `SYNWAVE-OS/tools/install_cm5.py` 所安装的内容（请将两个组件放在同一个文件夹中）。
+
 ## 🔧 当前内容
 
-一个生成并校验软件包内文件 SHA-256 清单的工具，附带测试。目前尚未签名任何内容。
+一个为软件包内文件生成并校验 SHA-256 清单的工具，以及在所有者的计算机上为 GitHub Actions 构建产物签名的 `scripts/sign_release.py`，两者均有测试。目前尚未发布过由它签名的任何内容。
 
 ## 📊 项目状态
 
