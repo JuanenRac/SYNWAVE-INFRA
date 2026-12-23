@@ -4,11 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.1] - Backup, health check and delivery tools
+
+- Repository skeleton: SHA-256 list of the files of a package, written and verified; tests.
+
 ### Fixed
 
 - `doctor.py --online` reports a failure, not a traceback, when the answer of the server is cut or is not HTTP, or when the port is above 65535.
 - `sign_release.py` removes the copied package when the signer cannot be started (for example without node), so signing can be repeated.
 - Tests of these cuts and of the download and attestation steps of the signing script, with a stand-in instead of `gh`.
+- Verifying a checksums list with a malformed line, a missing list or an unreadable list now prints CHECKSUMS=FAIL and exits with 1 instead of raising; regression tests.
 
 ### Added
 
@@ -27,11 +32,3 @@ All notable changes to this project are documented here.
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
 - The workflows use the newer pinned versions of the actions they call.
-
-### Fixed
-
-- Verifying a checksums list with a malformed line, a missing list or an unreadable list now prints CHECKSUMS=FAIL and exits with 1 instead of raising; regression tests.
-
-## [0.0.1]
-
-- Repository skeleton: SHA-256 list of the files of a package, written and verified; tests.
