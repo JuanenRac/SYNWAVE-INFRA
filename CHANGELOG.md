@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.
+
 ## [0.0.1] - Backup, health check and delivery tools
 
 - Repository skeleton: SHA-256 list of the files of a package, written and verified; tests.
