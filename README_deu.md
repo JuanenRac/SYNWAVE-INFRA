@@ -72,14 +72,14 @@ python scripts/sign_release.py --component server --run <run id> --signer ../SYN
 
 ## 🔧 Was heute vorhanden ist
 
-Ein Werkzeug, das eine SHA-256-Liste der Dateien eines Pakets schreibt und prüft, und `scripts/sign_release.py`, das auf dem Rechner des Eigentümers signiert, was GitHub Actions gebaut hat; beide mit Tests. Noch wurde nichts damit Signiertes veröffentlicht.
+Ein Werkzeug, das eine SHA-256-Liste der Dateien eines Pakets schreibt und prüft, und `scripts/sign_release.py`, das auf dem Rechner des Eigentümers signiert, was GitHub Actions gebaut hat; beide mit Tests. Noch wurde nichts damit Signiertes veröffentlicht. Dazu kommen Sicherung und Wiederherstellung einer Maschine, eine rein lesende Zustandsprüfung und eine aus den Lock-Dateien erzeugte Komponentenliste.
 
 ## 📊 Projektstatus
 
 | Punkt | Stand |
 |---|---|
 | Grundgerüst, Tests und CI | 🟡 |
-| Funktionen | 💡 |
+| Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
 🟡 begonnen, 💡 geplant, 🔴 nicht erfolgt.

@@ -72,14 +72,14 @@ Les fichiers `.tgz`, `.sha256` et `.sig` de ce dossier sont ceux d'une release, 
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un outil qui écrit et vérifie une liste SHA-256 des fichiers d'un paquet, et `scripts/sign_release.py`, qui signe sur l'ordinateur du propriétaire ce que GitHub Actions a construit ; les deux avec des tests. Rien n'a encore été publié avec cette signature.
+Un outil qui écrit et vérifie une liste SHA-256 des fichiers d'un paquet, et `scripts/sign_release.py`, qui signe sur l'ordinateur du propriétaire ce que GitHub Actions a construit ; les deux avec des tests. Rien n'a encore été publié avec cette signature. Il propose aussi la sauvegarde et la restauration d'une machine, un contrôle de santé en lecture seule et une liste de composants construite à partir des fichiers de verrouillage.
 
 ## 📊 État du projet
 
 | Élément | État |
 |---|---|
 | Ossature, tests et CI | 🟡 |
-| Fonctions | 💡 |
+| Fonctions | 🟡 |
 | Validation sur matériel réel | 🔴 |
 
 🟡 commencé, 💡 prévu, 🔴 non fait.

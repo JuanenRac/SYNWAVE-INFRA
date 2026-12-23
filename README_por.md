@@ -72,14 +72,14 @@ O `.tgz`, o `.sha256` e o `.sig` dessa pasta são os ficheiros de uma release e 
 
 ## 🔧 O que existe hoje
 
-Uma ferramenta que escreve e verifica uma lista SHA-256 dos ficheiros de um pacote, e o `scripts/sign_release.py`, que assina no computador do proprietário o que o GitHub Actions construiu; ambos com testes. Ainda nada foi publicado assinado por ele.
+Uma ferramenta que escreve e verifica uma lista SHA-256 dos ficheiros de um pacote, e o `scripts/sign_release.py`, que assina no computador do proprietário o que o GitHub Actions construiu; ambos com testes. Ainda nada foi publicado assinado por ele. Tem ainda cópia e reposição de uma máquina, uma verificação de estado só de leitura e uma lista de componentes gerada a partir dos ficheiros de bloqueio.
 
 ## 📊 Estado do projeto
 
 | Item | Estado |
 |---|---|
 | Esqueleto, testes e CI | 🟡 |
-| Funcionalidades | 💡 |
+| Funcionalidades | 🟡 |
 | Validação em hardware real | 🔴 |
 
 🟡 iniciado, 💡 previsto, 🔴 por fazer.

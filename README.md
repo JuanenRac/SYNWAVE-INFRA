@@ -72,14 +72,14 @@ The `.tgz`, `.sha256` and `.sig` of that folder are the files of a release, and 
 
 ## 🔧 What is here today
 
-A tool that writes and verifies a SHA-256 list of the files of a package, and `scripts/sign_release.py`, which signs on the owner's computer what GitHub Actions built; both with tests. Nothing has been released signed by it yet.
+A tool that writes and verifies a SHA-256 list of the files of a package, and `scripts/sign_release.py`, which signs on the owner's computer what GitHub Actions built; both with tests. Nothing has been released signed by it yet. It also has a backup and restore of a machine, a read-only health check and a component list built from the lock files.
 
 ## 📊 Project status
 
 | Item | State |
 |---|---|
 | Skeleton, tests and CI | 🟡 |
-| Features | 💡 |
+| Features | 🟡 |
 | Validation on real hardware | 🔴 |
 
 🟡 started, 💡 planned, 🔴 not done.
