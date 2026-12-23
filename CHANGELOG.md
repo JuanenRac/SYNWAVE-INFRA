@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- `doctor.py --online` reports a failure, not a traceback, when the answer of the server is cut or is not HTTP, or when the port is above 65535.
+- `sign_release.py` removes the copied package when the signer cannot be started (for example without node), so signing can be repeated.
+- Tests of these cuts and of the download and attestation steps of the signing script, with a stand-in instead of `gh`.
+
 ### Added
 
 - `backup_machine.py create --data` also saves the state folder of the server (state, alarms, audit, users and their key). Restore gives the files to the user of the server, follows only the link systemd makes for that folder and refuses while the server is running. Tested on made-up folders and in the container rehearsal of SYNWAVE-OS, not on a real machine.

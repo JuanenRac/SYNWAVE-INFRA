@@ -14,6 +14,7 @@ Exit code 0 (warnings allowed), 1 when a check fails.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -165,7 +166,7 @@ def check_certificate(root: Path, report: Report) -> None:
 
 
 def check_online(port: str, report: Report) -> None:
-    if not re.fullmatch(r"[0-9]{1,5}", port):
+    if not re.fullmatch(r"[0-9]{1,5}", port) or int(port) > 65535:
         report.add("FAIL", "SYNWAVE_PORT is not a port number")
         return
     try:
@@ -175,7 +176,7 @@ def check_online(port: str, report: Report) -> None:
             report.add("FAIL", "the server answers but its health is not ok")
         else:
             report.add("OK", f"the server answers (version {body.get('version')})")
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, http.client.HTTPException):
         report.add("FAIL", "the server does not answer on this computer")
 
 
