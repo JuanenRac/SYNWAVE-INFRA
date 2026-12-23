@@ -97,7 +97,7 @@ def sign(options: argparse.Namespace) -> Path:
         for suffix in (".sha256", ".sig"):
             if not target.with_name(target.name + suffix).is_file():
                 raise Refused(f"the signer did not write {target.name}{suffix}")
-    except Refused:
+    except (Refused, OSError):
         for suffix in ("", ".sha256", ".sig"):
             target.with_name(target.name + suffix).unlink(missing_ok=True)
         raise
