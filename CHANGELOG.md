@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `backup_machine.py create --data` also saves the state folder of the server (state, alarms, audit, users and their key). Restore gives the files to the user of the server, follows only the link systemd makes for that folder and refuses while the server is running. Tested on made-up folders and in the container rehearsal of SYNWAVE-OS, not on a real machine.
 - `scripts/doctor.py`: read-only health check of an installed machine (programs, unit files, unsafe settings, users file, certificate, optionally the health of the server); it prints no secret. Tested on made-up folders, not on a real installed machine.
 - `scripts/backup_machine.py`: backup, check and restore of `/etc/synwave`; restore only prints a plan unless `--apply`, unsafe or altered archives are refused. The archive is not encrypted.
 - Documentation of the operation of a machine, of the security of the delivery and of the tests (`docs/OPERATIONS.md`, `docs/SECURITY_DESIGN.md`, `docs/TESTING.md`).

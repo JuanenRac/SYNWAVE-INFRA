@@ -3,16 +3,18 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Saves and puts back the settings of an installed SYNWAVE machine (etc/synwave and the list of installed versions).
+"""Saves and puts back the settings of an installed SYNWAVE machine (etc/synwave and the list of installed versions) and,
+with --data, the state folder of the server (var/lib/synwave/data: state, alarms, audit, users and their key).
 
-    python scripts/backup_machine.py create <archive.tgz> [--root /]
+    python scripts/backup_machine.py create <archive.tgz> [--root /] [--data]
     python scripts/backup_machine.py check <archive.tgz>
     python scripts/backup_machine.py restore <archive.tgz> [--root /] [--apply]
 
-The archive is NOT encrypted and holds the token digests and the key of the certificate: it is written for its owner
-only, and must be kept like the machine itself. Users, alarms and audit of the server are not in it: the server has
-its own encrypted backup. Restore only prints what it would write, unless --apply is given; it starts and stops
-nothing, and never writes installed.json, which describes the programs that are on the machine.
+The archive is NOT encrypted and holds the token digests, the key of the certificate and, with --data, the password
+digests and the key of the one-time codes: it is written for its owner only, and must be kept like the machine itself.
+The server also has its own encrypted backup. Restore only prints what it would write, unless --apply is given; it starts
+and stops nothing, refuses to write the state while the server is running, and never writes installed.json, which
+describes the programs that are on the machine.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tarfile
 from pathlib import Path, PurePosixPath
@@ -28,6 +31,9 @@ from pathlib import Path, PurePosixPath
 SETTINGS = "etc/synwave/"
 INSTALLED = "var/lib/synwave-update/installed.json"
 MANIFEST = "MANIFEST.json"
+# With the dynamic user of the service this folder is a link to private/synwave.
+STATE = "var/lib/synwave"
+DATA = f"{STATE}/data/"
 PRIVATE = ("etc/synwave/security.json", "etc/synwave/first-admin-token", "etc/synwave/tls/server.key")
 LIMIT = 10 * 1024 * 1024
 FILES = 500
@@ -41,14 +47,30 @@ def _allowed(name: str) -> bool:
     path = PurePosixPath(name)
     if path.as_posix() != name or path.is_absolute() or ".." in path.parts or "\\" in name or ":" in name:
         return False
-    return name == INSTALLED or (name.startswith(SETTINGS) and len(name) > len(SETTINGS))
+    return name == INSTALLED or any(name.startswith(folder) and len(name) > len(folder) for folder in (SETTINGS, DATA))
 
 
-def collect(root: Path) -> dict[str, bytes]:
+def server_running() -> bool:
+    try:
+        return subprocess.run(["systemctl", "is-active", "--quiet", "synwave-server.service"], check=False).returncode == 0
+    except OSError:
+        return False
+
+
+def is_system(root: Path) -> bool:
+    """False for a staging tree, where no service of the machine matters."""
+    return root == Path(root.anchor)
+
+
+def collect(root: Path, data: bool = False) -> dict[str, bytes]:
     base = root / SETTINGS
     if not base.is_dir():
         raise Refused("there is no etc/synwave folder under the root")
     paths = sorted(p for p in base.rglob("*") if p.is_file() and not p.is_symlink())
+    if data:
+        if not (root / DATA).is_dir():
+            raise Refused("there is no var/lib/synwave/data folder under the root")
+        paths += sorted(p for p in (root / DATA).rglob("*") if p.is_file() and not p.is_symlink())
     if (root / INSTALLED).is_file():
         paths.append(root / INSTALLED)
     if len(paths) > FILES or sum(p.stat().st_size for p in paths) > LIMIT:
@@ -56,12 +78,12 @@ def collect(root: Path) -> dict[str, bytes]:
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in paths}
 
 
-def create(root: Path, archive: Path) -> int:
+def create(root: Path, archive: Path, data: bool = False) -> int:
     if archive.exists():
         raise Refused(f"{archive} exists: a backup is not overwritten")
     if any((folder / ".git").exists() for folder in archive.resolve().parents):
         raise Refused("the archive would be inside a git repository: it holds secrets")
-    files = collect(root)
+    files = collect(root, data)
     manifest = json.dumps({name: hashlib.sha256(data).hexdigest() for name, data in files.items()}).encode()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
@@ -95,26 +117,60 @@ def load(archive: Path) -> dict[str, bytes]:
     return found
 
 
+def target_of(root: Path, name: str) -> Path:
+    """Where a file of the archive goes; no link may lead there, but the one systemd makes for the state folder."""
+    base = root
+    if name.startswith(DATA):
+        state = root / STATE
+        if state.is_symlink():
+            base = state.resolve()
+            if base != (root / "var/lib/private/synwave").resolve():
+                raise Refused(f"{STATE} is a link to somewhere unexpected")
+            name = name[len(STATE) + 1:]
+    target = base / name
+    if any(part.is_symlink() for part in (target, *target.parents) if part != base and base in part.parents):
+        raise Refused(f"{name} goes through a link")
+    return target
+
+
+def owner_of_state(root: Path) -> tuple[int, int] | None:
+    """The user the server runs as, taken from its state folder; None when there is no folder yet."""
+    try:
+        found = (root / DATA).stat()
+    except OSError:
+        return None
+    return found.st_uid, found.st_gid
+
+
 def restore(archive: Path, root: Path, apply: bool) -> list[str]:
+    files = load(archive)
+    files.pop(INSTALLED, None)
+    # Every place is checked before anything is written.
+    targets = {name: target_of(root, name) for name in sorted(files)}
+    state = any(name.startswith(DATA) for name in files)
+    if apply and state and is_system(root) and server_running():
+        raise Refused("synwave-server is running and would overwrite the state: stop it first")
+    owner = owner_of_state(root)
     lines = []
-    for name, data in sorted(load(archive).items()):
-        if name == INSTALLED:
-            continue
-        target = root / name
-        if any(part.is_symlink() for part in (target, *target.parents) if part != root and root in part.parents):
-            raise Refused(f"{name} goes through a link")
+    for name, target in targets.items():
+        data = files[name]
         if target.is_file() and target.read_bytes() == data:
             lines.append(f"same  {name}")
             continue
         lines.append(f"{'write' if not target.exists() else 'change'} {name}")
         if apply:
-            mode = 0o600 if name in PRIVATE else 0o644
+            mine = name.startswith(DATA)
+            mode = 0o600 if mine or name in PRIVATE else 0o644
             target.parent.mkdir(parents=True, exist_ok=True)
             next_path = target.with_name(target.name + ".restore")
             next_path.unlink(missing_ok=True)
             with open(os.open(next_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode), "wb") as handle:
                 handle.write(data)
             os.chmod(next_path, mode)
+            # The server has its own user: a file of root with this mode would be closed to it. Without a state folder
+            # yet, systemd gives the whole folder to that user at the next start.
+            if mine and owner is not None and hasattr(os, "chown") and owner[0] != os.getuid():
+                os.chown(next_path, *owner)
             os.replace(next_path, target)
     return lines
 
@@ -125,13 +181,16 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("archive")
     parser.add_argument("--root", default="/")
     parser.add_argument("--apply", action="store_true", help="restore only: write the files")
+    parser.add_argument("--data", action="store_true", help="create only: also the state folder of the server (stop it first)")
     options = parser.parse_args(arguments)
     archive, root = Path(options.archive), Path(options.root).resolve()
     try:
         if options.apply and options.action != "restore":
             raise Refused("--apply belongs to restore")
+        if options.data and options.action != "create":
+            raise Refused("--data belongs to create: restore writes what the archive holds")
         if options.action == "create":
-            print(f"BACKUP=PASS files={create(root, archive)}")
+            print(f"BACKUP=PASS files={create(root, archive, options.data)}")
         elif options.action == "check":
             print(f"BACKUP=PASS files={len(load(archive))}")
         else:
