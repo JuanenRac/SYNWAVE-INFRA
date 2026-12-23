@@ -72,14 +72,14 @@ I file `.tgz`, `.sha256` e `.sig` di quella cartella sono i file di una release 
 
 ## 🔧 Cosa c'è oggi
 
-Uno strumento che scrive e verifica un elenco SHA-256 dei file di un pacchetto, e `scripts/sign_release.py`, che firma sul computer del proprietario ciò che GitHub Actions ha costruito; entrambi con test. Non è ancora stato pubblicato nulla firmato con esso.
+Uno strumento che scrive e verifica un elenco SHA-256 dei file di un pacchetto, e `scripts/sign_release.py`, che firma sul computer del proprietario ciò che GitHub Actions ha costruito; entrambi con test. Non è ancora stato pubblicato nulla firmato con esso. Ha anche il backup e il ripristino di una macchina, un controllo di salute in sola lettura e un elenco dei componenti creato dai file di lock.
 
 ## 📊 Stato del progetto
 
 | Voce | Stato |
 |---|---|
 | Scheletro, test e CI | 🟡 |
-| Funzioni | 💡 |
+| Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 
 🟡 avviato, 💡 previsto, 🔴 non fatto.

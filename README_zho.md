@@ -72,14 +72,14 @@ python scripts/sign_release.py --component server --run <run id> --signer ../SYN
 
 ## 🔧 当前内容
 
-一个为软件包内文件生成并校验 SHA-256 清单的工具，以及在所有者的计算机上为 GitHub Actions 构建产物签名的 `scripts/sign_release.py`，两者均有测试。目前尚未发布过由它签名的任何内容。
+一个为软件包内文件生成并校验 SHA-256 清单的工具，以及在所有者的计算机上为 GitHub Actions 构建产物签名的 `scripts/sign_release.py`，两者均有测试。目前尚未发布过由它签名的任何内容。另有整机备份与恢复、只读健康检查，以及由锁定文件生成的组件清单。
 
 ## 📊 项目状态
 
 | 项目 | 状态 |
 |---|---|
 | 框架、测试与 CI | 🟡 |
-| 功能 | 💡 |
+| 功能 | 🟡 |
 | 实体硬件验证 | 🔴 |
 
 🟡 已开始，💡 计划中，🔴 未进行。

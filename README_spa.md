@@ -72,14 +72,14 @@ El `.tgz`, el `.sha256` y el `.sig` de esa carpeta son los ficheros de una relea
 
 ## 🔧 Qué hay hoy
 
-Una herramienta que escribe y verifica una lista SHA-256 de los ficheros de un paquete, y `scripts/sign_release.py`, que firma en el ordenador del propietario lo que construyó GitHub Actions; ambos con pruebas. Todavía no se ha publicado nada firmado con él.
+Una herramienta que escribe y verifica una lista SHA-256 de los ficheros de un paquete, y `scripts/sign_release.py`, que firma en el ordenador del propietario lo que construyó GitHub Actions; ambos con pruebas. Todavía no se ha publicado nada firmado con él. Tiene además copia y restauración de una máquina, una comprobación de salud de solo lectura y una lista de componentes generada a partir de los ficheros de bloqueo.
 
 ## 📊 Estado del proyecto
 
 | Elemento | Estado |
 |---|---|
 | Esqueleto, pruebas y CI | 🟡 |
-| Funciones | 💡 |
+| Funciones | 🟡 |
 | Validación en hardware real | 🔴 |
 
 🟡 empezado, 💡 previsto, 🔴 sin hacer.
