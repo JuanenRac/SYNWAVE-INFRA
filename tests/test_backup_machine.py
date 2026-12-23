@@ -15,6 +15,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import backup_machine as backup  # noqa: E402
@@ -104,6 +105,57 @@ class BackupTest(unittest.TestCase):
 
     def test_apply_only_goes_with_restore(self):
         self.assertEqual(self.run_tool("create", self.archive, "--root", self.root, "--apply")[0], 1)
+
+    def state(self, name: str, data: bytes = b"state") -> Path:
+        path = self.root / "var/lib/synwave/data" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return path
+
+    def test_the_state_of_the_server_is_taken_only_when_asked(self):
+        users = self.state("users.json")
+        self.assertEqual(self.run_tool("create", self.work / "a.tgz", "--root", self.root)[1], "BACKUP=PASS files=4\n")
+        self.assertEqual(self.run_tool("create", self.archive, "--root", self.root, "--data")[1], "BACKUP=PASS files=5\n")
+        users.write_bytes(b"lost")
+        self.assertEqual(self.run_tool("restore", self.archive, "--root", self.root, "--apply")[0], 0)
+        self.assertEqual(users.read_bytes(), b"state")
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(users.stat().st_mode), 0o600)
+
+    def test_data_needs_a_state_folder_and_goes_with_create_only(self):
+        self.assertEqual(self.run_tool("create", self.archive, "--root", self.root, "--data")[0], 1)
+        self.assertFalse(self.archive.exists())
+        self.assertEqual(self.run_tool("check", self.archive, "--data")[0], 1)
+
+    def test_the_state_is_not_written_under_a_running_server(self):
+        users = self.state("users.json")
+        self.run_tool("create", self.archive, "--root", self.root, "--data")
+        users.write_bytes(b"newer")
+        with mock.patch.object(backup, "server_running", return_value=True), \
+                mock.patch.object(backup, "is_system", return_value=True):
+            code, out = self.run_tool("restore", self.archive, "--root", self.root, "--apply")
+        self.assertEqual(code, 1)
+        self.assertIn("is running", out)
+        self.assertEqual(users.read_bytes(), b"newer")
+
+    @unittest.skipUnless(os.name == "posix", "needs links")
+    def test_the_link_of_the_state_folder_is_followed_and_no_other(self):
+        private = self.root / "var/lib/private/synwave"
+        private.mkdir(parents=True)
+        (self.root / "var/lib/synwave").symlink_to("private/synwave")
+        users = self.state("users.json")
+        self.assertEqual(self.run_tool("create", self.archive, "--root", self.root, "--data")[0], 0)
+        users.unlink()
+        self.assertEqual(self.run_tool("restore", self.archive, "--root", self.root, "--apply")[0], 0)
+        self.assertEqual((private / "data/users.json").read_bytes(), b"state")
+        (self.root / "var/lib/synwave").unlink()
+        elsewhere = self.work / "elsewhere"
+        elsewhere.mkdir()
+        (self.root / "var/lib/synwave").symlink_to(elsewhere)
+        code, out = self.run_tool("restore", self.archive, "--root", self.root, "--apply")
+        self.assertEqual(code, 1)
+        self.assertIn("unexpected", out)
+        self.assertEqual(list(elsewhere.iterdir()), [])
 
 
 if __name__ == "__main__":
