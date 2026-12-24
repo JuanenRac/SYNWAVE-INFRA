@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**真实状态:** 本仓库仅为框架。除下列内容外没有任何实现，也未在任何 SYNWAVE 实体硬件上运行过。
+**真实状态:** 本仓库处于初期阶段。仅实现了下列内容，也未在任何 SYNWAVE 实体硬件上运行过。
 
 ---
 
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | 版本 | `0.0.1` |
-| 成熟度 | 框架阶段 |
+| 成熟度 | 初期阶段 |
 | 技术栈 | Python, GitHub Actions |
 | 目标环境 | 构建与发布流程 |
 | 许可证 | GPL-3.0-or-later |
@@ -79,7 +79,7 @@ python scripts/sign_release.py --component server --run <run id> --signer ../SYN
 
 | 项目 | 状态 |
 |---|---|
-| 框架、测试与 CI | 🟡 |
+| 结构、测试与 CI | 🟡 |
 | 功能 | 🟡 |
 | 实体硬件验证 | 🔴 |
 

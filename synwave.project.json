@@ -18,5 +18,5 @@
   "parent": "SYNWAVE-CORE",
   "native_version": "0.0.1",
   "build": "python -m unittest discover -s tests",
-  "notes": "Repository skeleton. SHA-256 list of the files of a package, written and verified; tests. Nothing has run on SYNWAVE hardware."
+  "notes": "SHA-256 file lists of packages, release signing script, backup and restore, health check and component list, with tests. Nothing has run on SYNWAVE hardware."
 }
