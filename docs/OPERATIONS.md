@@ -19,11 +19,11 @@ sudo python3 scripts/backup_machine.py restore /root/synwave-settings.tgz       
 sudo python3 scripts/backup_machine.py restore /root/synwave-settings.tgz --apply
 ```
 
-The archive holds `/etc/synwave` and the list of installed versions. It is **not encrypted** and contains token digests and the key of the certificate: keep it as carefully as the machine. It is written readable by its owner only, is never overwritten and is refused inside a git repository. A damaged or altered archive is refused as a whole. Restore does not write the list of installed versions and restarts nothing: restart `synwave-server` and `synwave-web` afterwards.
+The archive holds `/etc/synwave` (the certificate included, so that paired screens keep working after a restore) and the list of installed versions. A link among these files, or an empty folder, fails the backup instead of leaving something out. It is **not encrypted** and contains token digests and the key of the certificate: keep it as carefully as the machine. It is written readable by its owner only, is never overwritten and is refused inside a git repository. A damaged or altered archive is refused as a whole. Restore does not write the list of installed versions and restarts nothing: restart `synwave-server` and `synwave-web` afterwards.
 
 ### With the state of the server
 
-Users with a password, alarms and the audit live in the data folder of the server (`/var/lib/synwave/data`). `--data` puts them in the archive too, with their key; stop the server so that the files do not change while they are read, and stop it before putting them back (restore refuses otherwise):
+Users with a password, alarms and the audit live in the data folder of the server (`/var/lib/synwave/data`). `--data` puts them in the archive too, with their key (the history of the readings is left out, since it grows large); stop the server so that the files do not change while they are read, and stop it before putting them back (restore refuses otherwise):
 
 ```bash
 sudo systemctl stop synwave-server

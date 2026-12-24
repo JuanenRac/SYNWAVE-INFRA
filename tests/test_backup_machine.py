@@ -158,5 +158,33 @@ class BackupTest(unittest.TestCase):
         self.assertEqual(list(elsewhere.iterdir()), [])
 
 
+    def test_the_history_of_the_readings_is_left_out(self):
+        self.state("users.json")
+        self.state("history/2030-01-01.jsonl", b"x" * (backup.LIMIT + 1))
+        self.assertEqual(self.run_tool("create", self.archive, "--root", self.root, "--data"), (0, "BACKUP=PASS files=5\n"))
+
+    def test_an_empty_folder_gives_no_backup(self):
+        (self.root / "var/lib/synwave/data/history").mkdir(parents=True)
+        code, out = self.run_tool("create", self.archive, "--root", self.root, "--data")
+        self.assertEqual(code, 1)
+        self.assertIn("without the state", out)
+        self.assertFalse(self.archive.exists())
+
+    @unittest.skipUnless(os.name == "posix", "needs links")
+    def test_a_link_refuses_the_backup_instead_of_being_left_out(self):
+        self.state("users.json")
+        outside = self.work / "outside"
+        outside.mkdir()
+        (outside / "server.crt").write_bytes(b"certificate")
+        for link, target in (("etc/synwave/tls/server.crt", outside / "server.crt"), ("etc/synwave/more", outside),
+                             ("var/lib/synwave/data/alarms.json", outside / "server.crt")):
+            (self.root / link).symlink_to(target)
+            code, out = self.run_tool("create", self.archive, "--root", self.root, "--data")
+            self.assertEqual(code, 1, link)
+            self.assertIn("is a link", out)
+            self.assertFalse(self.archive.exists(), link)
+            (self.root / link).unlink()
+
+
 if __name__ == "__main__":
     unittest.main()
