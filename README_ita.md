@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Stato reale:** Questo repository è uno scheletro. Non è implementato nulla oltre a quanto elencato sotto e nulla è stato eseguito su hardware SYNWAVE reale.
+**Stato reale:** Questo repository è in una fase iniziale. È implementato solo quanto elencato sotto e nulla è stato eseguito su hardware SYNWAVE reale.
 
 ---
 
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Versione | `0.0.1` |
-| Maturità | Scheletro |
+| Maturità | Fase iniziale |
 | Tecnologie | Python, GitHub Actions |
 | Destinazione | Catena di build e rilascio |
 | Licenza | GPL-3.0-or-later |
@@ -79,7 +79,7 @@ Uno strumento che scrive e verifica un elenco SHA-256 dei file di un pacchetto, 
 
 | Voce | Stato |
 |---|---|
-| Scheletro, test e CI | 🟡 |
+| Struttura, test e CI | 🟡 |
 | Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 

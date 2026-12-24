@@ -32,7 +32,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlicher Stand:** Dieses Repository ist ein Grundgerüst. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
+**Ehrlicher Stand:** Dieses Repository ist in einer frühen Phase. Umgesetzt ist nur, was unten aufgeführt ist, und nichts lief auf echter SYNWAVE-Hardware.
 
 ---
 
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Version | `0.0.1` |
-| Reifegrad | Grundgerüst |
+| Reifegrad | Frühe Phase |
 | Technik | Python, GitHub Actions |
 | Ziel | Build- und Release-Kette |
 | Lizenz | GPL-3.0-or-later |
@@ -79,7 +79,7 @@ Ein Werkzeug, das eine SHA-256-Liste der Dateien eines Pakets schreibt und prüf
 
 | Punkt | Stand |
 |---|---|
-| Grundgerüst, Tests und CI | 🟡 |
+| Struktur, Tests und CI | 🟡 |
 | Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
