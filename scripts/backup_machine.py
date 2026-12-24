@@ -4,7 +4,9 @@
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Saves and puts back the settings of an installed SYNWAVE machine (etc/synwave and the list of installed versions) and,
-with --data, the state folder of the server (var/lib/synwave/data: state, alarms, audit, users and their key).
+with --data, the state folder of the server (var/lib/synwave/data: state, alarms, audit, users and their key). The
+history of the readings (data/history) is left out: it grows large. A link among the files refuses the backup, since the
+archive would not hold what it points at.
 
     python scripts/backup_machine.py create <archive.tgz> [--root /] [--data]
     python scripts/backup_machine.py check <archive.tgz>
@@ -34,6 +36,7 @@ MANIFEST = "MANIFEST.json"
 # With the dynamic user of the service this folder is a link to private/synwave.
 STATE = "var/lib/synwave"
 DATA = f"{STATE}/data/"
+HISTORY = f"{DATA}history/"
 PRIVATE = ("etc/synwave/security.json", "etc/synwave/first-admin-token", "etc/synwave/tls/server.key")
 LIMIT = 10 * 1024 * 1024
 FILES = 500
@@ -66,16 +69,41 @@ def collect(root: Path, data: bool = False) -> dict[str, bytes]:
     base = root / SETTINGS
     if not base.is_dir():
         raise Refused("there is no etc/synwave folder under the root")
-    paths = sorted(p for p in base.rglob("*") if p.is_file() and not p.is_symlink())
+    if base.is_symlink():
+        raise Refused(f"{base} is a link: put the folder itself there")
+    paths = files_under(root, base)
+    if not paths:
+        raise Refused("etc/synwave holds no file: the backup would be empty")
     if data:
         if not (root / DATA).is_dir():
             raise Refused("there is no var/lib/synwave/data folder under the root")
-        paths += sorted(p for p in (root / DATA).rglob("*") if p.is_file() and not p.is_symlink())
+        state = files_under(root, root / DATA, HISTORY)
+        if not state:
+            raise Refused("var/lib/synwave/data holds no file: the backup would be without the state")
+        paths += state
     if (root / INSTALLED).is_file():
         paths.append(root / INSTALLED)
     if len(paths) > FILES or sum(p.stat().st_size for p in paths) > LIMIT:
         raise Refused("the settings are larger than a settings folder should be")
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in paths}
+
+
+def files_under(root: Path, folder: Path, left_out: str = "") -> list[Path]:
+    """Every file of a folder; a link stops it instead of being passed over, which would leave the copy short."""
+    found: list[Path] = []
+
+    def failed(error: OSError) -> None:
+        raise Refused(f"{folder} cannot be read: {error}")
+
+    # The folder may be reached through a link (the state folder is); what is inside may not be one.
+    for where, folders, files in os.walk(folder, onerror=failed):
+        if left_out:
+            folders[:] = [name for name in folders if f"{Path(where, name).relative_to(root).as_posix()}/" != left_out]
+        for name in folders + files:
+            if Path(where, name).is_symlink():
+                raise Refused(f"{Path(where, name)} is a link: put a copy of the file there, a link is not saved")
+        found += [Path(where, name) for name in files]
+    return sorted(found)
 
 
 def create(root: Path, archive: Path, data: bool = False) -> int:
