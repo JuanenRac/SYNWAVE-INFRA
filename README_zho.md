@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | Python, GitHub Actions |
 | 目标环境 | 构建与发布流程 |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 55 (`unittest`) |
+| 测试 | 58 (`unittest`) |
 
 ## 📡 项目简介
 

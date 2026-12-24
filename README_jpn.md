@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技術構成 | Python, GitHub Actions |
 | 対象 | ビルドとリリースの工程 |
 | ライセンス | GPL-3.0-or-later |
-| テスト | 55 (`unittest`) |
+| テスト | 58 (`unittest`) |
 
 ## 📡 これは何か
 

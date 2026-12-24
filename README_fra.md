@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | Python, GitHub Actions |
 | Cible | Chaîne de compilation et de publication |
 | Licence | GPL-3.0-or-later |
-| Tests | 55 (`unittest`) |
+| Tests | 58 (`unittest`) |
 
 ## 📡 De quoi il s'agit
 
