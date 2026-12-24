@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Python, GitHub Actions |
 | Target | Build and release pipeline |
 | License | GPL-3.0-or-later |
-| Tests | 55 (`unittest`) |
+| Tests | 58 (`unittest`) |
 
 ## 📡 What it is
 

@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- README (eight languages): the number of automated tests.
 - `backup_machine.py create` no longer passes over linked files and folders, which left them out of an archive reported as good: a link, or a settings or state folder without files, fails the backup.
 - `backup_machine.py create --data` leaves out the history of the readings, which soon grew past the size limit and made the backup fail.
 
