@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "SYNWAVE",
   "name": "SYNWAVE-INFRA",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "role": "Packaging, signing, component lists and rollback",
   "stack": "Python, GitHub Actions",
   "technologies": [
@@ -16,7 +16,7 @@
   "hardware_bound": false,
   "family": "Support",
   "parent": "SYNWAVE-CORE",
-  "native_version": "0.0.1",
+  "native_version": "0.0.2",
   "build": "python -m unittest discover -s tests",
   "notes": "SHA-256 file lists of packages, release signing script, backup and restore, health check and component list, with tests. Nothing has run on SYNWAVE hardware."
 }
