@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- CI: a push starts the workflow only on `main`, so a pull request is checked once.
+
 ### Fixed
 
 - README (eight languages): the number of automated tests.
