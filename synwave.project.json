@@ -11,8 +11,8 @@
     "SBOM"
   ],
   "deployment_target": "Build and release pipeline",
-  "maturity": "scaffolding",
-  "evidence": "none",
+  "maturity": "functional",
+  "evidence": "simulator",
   "hardware_bound": false,
   "family": "Support",
   "parent": "SYNWAVE-CORE",
